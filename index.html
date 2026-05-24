@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#0a0a0f" />
+  <title>بريميوم سبس | اشتراكات رقمية</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            obsidian: "#0a0a0f",
+            charcoal: "#12121a",
+            "charcoal-light": "#1a1a26",
+            gold: "#d4af37",
+            "gold-soft": "#f0d78c",
+            cyber: "#00e5ff",
+            violet: "#8b5cf6",
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    html { scroll-behavior: smooth; -webkit-tap-highlight-color: transparent; }
+    body { font-family: "Segoe UI", "Noto Sans Arabic", Tahoma, sans-serif; background: #0a0a0f; color: #fff; }
+    .text-fluid-display { font-size: clamp(1.75rem, 4vw + 0.5rem, 3.5rem); line-height: 1.1; }
+    .text-fluid-h1 { font-size: clamp(1.5rem, 3vw + 0.5rem, 2.75rem); line-height: 1.15; }
+    .text-fluid-h2 { font-size: clamp(1.125rem, 2vw + 0.4rem, 1.875rem); }
+    .text-fluid-body { font-size: clamp(0.875rem, 1vw + 0.5rem, 1.0625rem); }
+    .grid-bg {
+      background-image:
+        linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px);
+      background-size: 48px 48px;
+    }
+    .glow-cursor {
+      position: fixed; width: 420px; height: 420px; border-radius: 50%;
+      pointer-events: none; z-index: 0; opacity: 0.5; mix-blend-mode: screen;
+      background: radial-gradient(circle, rgba(0,229,255,0.18) 0%, rgba(139,92,246,0.08) 40%, transparent 70%);
+      transform: translate(-50%, -50%);
+      display: none;
+    }
+    @media (hover: hover) and (pointer: fine) { .glow-cursor { display: block; } }
+    .page { display: none; }
+    .page.active { display: block; }
+    .card-tap:active { transform: scale(0.97); }
+    @media (hover: hover) and (pointer: fine) {
+      .card-hover:hover { border-color: rgba(212,175,55,0.3); box-shadow: 0 20px 40px rgba(212,175,55,0.08); transform: translateY(-2px); }
+      .card-hover:hover img { transform: scale(1.05); }
+    }
+    .scratch-overlay { transition: opacity 0.35s ease, transform 0.35s ease; touch-action: pan-x; }
+    .scratch-overlay.revealed { opacity: 0; pointer-events: none; transform: translateX(120%); }
+    .safe-bottom { padding-bottom: calc(5.5rem + env(safe-area-inset-bottom, 0px)); }
+    @media (min-width: 768px) { .safe-bottom { padding-bottom: 2rem; } }
+    .nav-desktop { display: none; }
+    @media (min-width: 768px) {
+      .nav-desktop { display: block; }
+      .nav-mobile-header, .nav-mobile-bottom { display: none !important; }
+    }
+  </style>
+</head>
+<body class="min-h-screen overflow-x-hidden">
+  <div id="glow" class="glow-cursor" aria-hidden="true"></div>
+  <div class="relative z-10 grid-bg min-h-screen">
+    <!-- Desktop Nav -->
+    <header class="nav-desktop sticky top-0 z-40 border-b border-white/5 bg-obsidian/80 backdrop-blur-xl">
+      <div class="mx-auto flex max-w-[1600px] items-center justify-between px-6 py-4 lg:px-10">
+        <a href="#" onclick="showPage('home'); return false;" class="flex items-center gap-3">
+          <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-gold to-violet text-obsidian font-bold">✦</span>
+          <div>
+            <p class="text-fluid-h2 font-bold">بريميوم سبس</p>
+            <p class="text-sm text-white/50">Digital Subscriptions</p>
+          </div>
+        </a>
+        <nav class="flex gap-1">
+          <button type="button" data-nav="home" class="nav-link rounded-xl px-4 py-2.5 text-fluid-body bg-white/10 text-gold">الرئيسية</button>
+          <button type="button" data-nav="categories" class="nav-link rounded-xl px-4 py-2.5 text-fluid-body text-white/70 hover:bg-white/5">الفئات</button>
+          <button type="button" data-nav="purchases" class="nav-link rounded-xl px-4 py-2.5 text-fluid-body text-white/70 hover:bg-white/5">مشترياتي</button>
+          <button type="button" data-nav="dashboard" class="nav-link rounded-xl px-4 py-2.5 text-fluid-body text-white/70 hover:bg-white/5">لوحتي</button>
+        </nav>
+        <button type="button" data-nav="admin" class="rounded-xl border border-white/10 px-4 py-2 text-sm text-white/70 hover:border-gold/40 hover:text-gold">Admin</button>
+      </div>
+    </header>
+
+    <!-- Mobile Header -->
+    <header class="nav-mobile-header sticky top-0 z-40 border-b border-white/5 bg-obsidian/90 px-4 py-3 backdrop-blur-xl md:hidden">
+      <div class="flex items-center gap-2.5">
+        <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-gold to-violet text-obsidian font-bold">✦</span>
+        <div>
+          <p class="text-base font-bold">بريميوم سبس</p>
+          <p class="text-[11px] text-white/45">اشتراكات رقمية</p>
+        </div>
+      </div>
+    </header>
+
+    <main class="safe-bottom mx-auto w-full max-w-[1600px] pb-6">
+      <!-- HOME -->
+      <div id="page-home" class="page active space-y-8 pt-4 md:pt-8">
+        <section class="px-4 text-center md:px-8 md:text-start">
+          <h1 class="text-fluid-display font-bold">
+            اشتراكات رقمية
+            <span class="block bg-gradient-to-l from-gold to-cyber bg-clip-text text-transparent md:inline md:ms-3">بمستوى فاخر</span>
+          </h1>
+          <p class="text-fluid-body mx-auto mt-3 max-w-2xl text-white/55 md:mx-0">
+            افتح هذا الملف مباشرة من المتصفح — أو شغّل النسخة الكاملة عبر <code class="text-cyber">تشغيل-الموقع.bat</code>
+          </p>
+        </section>
+        <section>
+          <div class="mb-4 flex items-center justify-between px-4 md:px-8">
+            <h2 class="text-fluid-h2 font-bold">كتالوج المنتجات</h2>
+            <span id="product-count" class="text-sm text-white/40"></span>
+          </div>
+          <div id="products-grid" class="grid grid-cols-2 gap-3 px-4 sm:gap-4 md:grid-cols-3 md:gap-5 md:px-6 lg:grid-cols-4 lg:px-8 xl:grid-cols-5"></div>
+        </section>
+        <section id="reveal-section" class="hidden border-t border-white/5 pt-8">
+          <h2 id="reveal-title" class="text-fluid-h2 mb-4 px-4 text-center font-semibold"></h2>
+          <div class="mx-auto max-w-md px-4">
+            <div class="relative overflow-hidden rounded-3xl border border-white/10 bg-charcoal p-1">
+              <div class="relative min-h-[220px] rounded-[1.35rem] bg-gradient-to-br from-charcoal-light to-obsidian p-6">
+                <p class="mb-4 text-sm text-white/60">تسليم رقمي</p>
+                <p id="revealed-code" class="font-mono text-fluid-h1 font-bold tracking-widest text-cyber">••••-••••-••••</p>
+                <div id="scratch-overlay" class="scratch-overlay absolute inset-0 z-10 flex flex-col items-center justify-center gap-4 rounded-[1.35rem] border border-white/20 bg-white/10 backdrop-blur-2xl">
+                  <p class="text-fluid-body px-6 text-center text-white/80">اسحب للكشف أو اضغط الزر</p>
+                  <button type="button" id="btn-reveal" class="min-h-[48px] rounded-2xl bg-gradient-to-r from-gold to-gold-soft px-8 py-3 font-bold text-obsidian shadow-lg active:scale-[0.97] transition-transform">كشف الكود</button>
+                  <div class="absolute bottom-6 h-1 w-3/4 max-w-xs overflow-hidden rounded-full bg-white/10">
+                    <div id="scratch-progress" class="h-full w-0 rounded-full bg-cyber transition-all duration-150"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- CATEGORIES -->
+      <div id="page-categories" class="page space-y-6 pt-4 md:pt-8">
+        <header class="px-4 md:px-8">
+          <h1 class="text-fluid-h1 font-bold">الفئات</h1>
+          <p class="text-fluid-body text-white/50">تصفّح حسب نوع الاشتراك</p>
+        </header>
+        <div id="category-filters" class="flex gap-2 overflow-x-auto px-4 pb-1 md:flex-wrap md:px-8"></div>
+        <div id="categories-grid" class="grid grid-cols-2 gap-3 px-4 md:grid-cols-3 md:px-6 lg:grid-cols-4 lg:px-8 xl:grid-cols-5"></div>
+      </div>
+
+      <!-- PURCHASES -->
+      <div id="page-purchases" class="page space-y-6 pt-4 md:pt-8">
+        <header class="px-4 md:px-8">
+          <h1 class="text-fluid-h1 font-bold">مشترياتي</h1>
+          <p class="text-fluid-body text-white/50">أكوادك الجاهزة للكشف</p>
+        </header>
+        <ul class="space-y-4 px-4 md:px-8">
+          <li class="rounded-2xl border border-white/10 bg-white/5 p-4 backdrop-blur-xl">
+            <h2 class="text-fluid-h2 font-semibold mb-2">نتفليكس بريميوم</h2>
+            <p class="font-mono text-cyber font-bold">NF-PREM-8X2K</p>
+            <span class="mt-2 inline-block rounded-full bg-gold/15 px-3 py-1 text-sm text-gold">جاهز</span>
+          </li>
+          <li class="rounded-2xl border border-white/10 bg-white/5 p-4 backdrop-blur-xl">
+            <h2 class="text-fluid-h2 font-semibold mb-2">يوتيوب بريميوم</h2>
+            <p class="text-white/50">قيد المعالجة</p>
+          </li>
+        </ul>
+      </div>
+
+      <!-- DASHBOARD -->
+      <div id="page-dashboard" class="page space-y-6 pt-4 md:pt-8 px-4 md:px-8">
+        <h1 class="text-fluid-h1 font-bold">لوحة المستخدم</h1>
+        <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
+          <div class="card-tap rounded-2xl border border-white/10 bg-white/5 p-4 backdrop-blur-xl"><p class="text-sm text-white/50">الرصيد</p><p class="text-fluid-h2 font-bold">340 ر.س</p></div>
+          <div class="card-tap rounded-2xl border border-white/10 bg-white/5 p-4 backdrop-blur-xl"><p class="text-sm text-white/50">اشتراكات نشطة</p><p class="text-fluid-h2 font-bold">5</p></div>
+          <div class="card-tap rounded-2xl border border-white/10 bg-white/5 p-4 backdrop-blur-xl"><p class="text-sm text-white/50">طلبات الشهر</p><p class="text-fluid-h2 font-bold">12</p></div>
+        </div>
+      </div>
+
+      <!-- ADMIN -->
+      <div id="page-admin" class="page space-y-6 pt-4 md:pt-8 px-4 md:px-8">
+        <h1 class="text-fluid-h1 font-bold">لوحة الإدارة</h1>
+        <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <div class="rounded-2xl border border-white/10 bg-white/5 p-4"><p class="text-sm text-white/50">المبيعات</p><p class="text-xl font-bold">128,450 ر.س</p></div>
+          <div class="rounded-2xl border border-white/10 bg-white/5 p-4"><p class="text-sm text-white/50">العملاء</p><p class="text-xl font-bold">2,841</p></div>
+          <div class="rounded-2xl border border-white/10 bg-white/5 p-4"><p class="text-sm text-white/50">المنتجات</p><p class="text-xl font-bold">156</p></div>
+          <div class="rounded-2xl border border-white/10 bg-white/5 p-4"><p class="text-sm text-white/50">التحويل</p><p class="text-xl font-bold">4.8%</p></div>
+        </div>
+      </div>
+    </main>
+
+    <!-- Mobile Bottom Nav -->
+    <nav class="nav-mobile-bottom fixed inset-x-0 bottom-0 z-50 md:hidden" style="padding-bottom: env(safe-area-inset-bottom, 0px)">
+      <div class="mx-3 mb-3 overflow-hidden rounded-2xl border border-white/15 bg-white/10 shadow-2xl backdrop-blur-2xl">
+        <ul class="grid grid-cols-3">
+          <li><button type="button" data-bottom="home" class="bottom-link flex min-h-[56px] w-full flex-col items-center justify-center gap-1 text-gold"><span class="text-lg">⌂</span><span class="text-[11px] font-semibold">الرئيسية</span></button></li>
+          <li><button type="button" data-bottom="categories" class="bottom-link flex min-h-[56px] w-full flex-col items-center justify-center gap-1 text-white/55"><span class="text-lg">▦</span><span class="text-[11px] font-semibold">الفئات</span></button></li>
+          <li><button type="button" data-bottom="purchases" class="bottom-link flex min-h-[56px] w-full flex-col items-center justify-center gap-1 text-white/55"><span class="text-lg">🛍</span><span class="text-[11px] font-semibold">مشترياتي</span></button></li>
+        </ul>
+      </div>
+    </nav>
+  </div>
+
+  <script>
+    const products = [
+      { id: "1", nameAr: "نتفليكس بريميوم", price: 49, category: "streaming", image: "https://images.unsplash.com/photo-1574375927938-d5a98e8d0f0?w=400&h=400&fit=crop", badge: "Hot" },
+      { id: "2", nameAr: "سبوتيفاي عائلي", price: 35, category: "music", image: "https://images.unsplash.com/photo-1614680433975-4814c288b08?w=400&h=400&fit=crop" },
+      { id: "3", nameAr: "أدوبي كرييتف", price: 199, category: "software", image: "https://images.unsplash.com/photo-1611162617474-5b21e939e966?w=400&h=400&fit=crop", badge: "Pro" },
+      { id: "4", nameAr: "إكس بوكس جيم باس", price: 59, category: "gaming", image: "https://images.unsplash.com/photo-1542751371-adc38448a05e?w=400&h=400&fit=crop" },
+      { id: "5", nameAr: "يوتيوب بريميوم", price: 29, category: "streaming", image: "https://images.unsplash.com/photo-1611162616305-c69b3fa7a0be?w=400&h=400&fit=crop" },
+      { id: "6", nameAr: "كانفا برو", price: 45, category: "software", image: "https://images.unsplash.com/photo-1626785774573-4b799315345d?w=400&h=400&fit=crop" },
+      { id: "7", nameAr: "ديزني بلس", price: 39, category: "streaming", image: "https://images.unsplash.com/photo-1626814026160-2237a54886c2?w=400&h=400&fit=crop" },
+      { id: "8", nameAr: "شات جي بي تي بلس", price: 89, category: "ai", image: "https://images.unsplash.com/photo-1677442136019-21780ecad995?w=400&h=400&fit=crop", badge: "AI" },
+      { id: "9", nameAr: "بلايستيشن بلس", price: 55, category: "gaming", image: "https://images.unsplash.com/photo-1606144042614-b2417e99c432?w=400&h=400&fit=crop" },
+      { id: "10", nameAr: "آبل ميوزك", price: 32, category: "music", image: "https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?w=400&h=400&fit=crop" },
+    ];
+
+    const categories = [
+      { id: "all", label: "الكل" },
+      { id: "streaming", label: "بث" },
+      { id: "music", label: "موسيقى" },
+      { id: "gaming", label: "ألعاب" },
+      { id: "software", label: "برامج" },
+      { id: "ai", label: "ذكاء اصطناعي" },
+    ];
+
+    let activeCategory = "all";
+    let selectedProduct = null;
+    let scratchRevealed = false;
+
+    function productCard(p, onClick) {
+      const badge = p.badge ? `<span class="absolute start-2 top-2 rounded-full bg-gold/90 px-2 py-0.5 text-[10px] font-bold text-obsidian">${p.badge}</span>` : "";
+      return `
+        <article class="card-tap card-hover cursor-pointer overflow-hidden rounded-2xl border border-white/10 bg-charcoal p-2.5 transition-all md:p-4" data-id="${p.id}" role="button" tabindex="0">
+          <div class="relative aspect-square overflow-hidden rounded-xl bg-charcoal-light">
+            <img src="${p.image}" alt="${p.nameAr}" class="h-full w-full object-cover transition-transform duration-500" loading="lazy" />
+            ${badge}
+          </div>
+          <h3 class="mt-2 text-sm font-semibold line-clamp-1 md:font-bold">${p.nameAr}</h3>
+          <p class="text-sm font-bold text-gold">${p.price} <span class="font-normal text-white/60">ر.س</span></p>
+        </article>`;
+    }
+
+    function renderProducts(containerId, list) {
+      const el = document.getElementById(containerId);
+      el.innerHTML = list.map((p) => productCard(p)).join("");
+      el.querySelectorAll("article").forEach((card) => {
+        const p = list.find((x) => x.id === card.dataset.id);
+        card.addEventListener("click", () => openReveal(p));
+      });
+    }
+
+    function openReveal(p) {
+      selectedProduct = p;
+      scratchRevealed = false;
+      document.getElementById("reveal-section").classList.remove("hidden");
+      document.getElementById("reveal-title").textContent = "تسليم " + p.nameAr;
+      document.getElementById("revealed-code").textContent = "••••-••••-••••";
+      const overlay = document.getElementById("scratch-overlay");
+      overlay.classList.remove("revealed");
+      document.getElementById("scratch-progress").style.width = "0%";
+      document.getElementById("reveal-section").scrollIntoView({ behavior: "smooth" });
+    }
+
+    function finishReveal() {
+      if (scratchRevealed || !selectedProduct) return;
+      scratchRevealed = true;
+      document.getElementById("revealed-code").textContent = selectedProduct.id.toUpperCase() + "-PREM-X9K2";
+      document.getElementById("scratch-overlay").classList.add("revealed");
+      document.getElementById("scratch-progress").style.width = "100%";
+    }
+
+    function showPage(name) {
+      document.querySelectorAll(".page").forEach((p) => p.classList.remove("active"));
+      document.getElementById("page-" + name).classList.add("active");
+      document.querySelectorAll(".nav-link").forEach((b) => {
+        b.classList.toggle("bg-white/10", b.dataset.nav === name);
+        b.classList.toggle("text-gold", b.dataset.nav === name);
+        b.classList.toggle("text-white/70", b.dataset.nav !== name);
+      });
+      document.querySelectorAll(".bottom-link").forEach((b) => {
+        const on = b.dataset.bottom === name;
+        b.classList.toggle("text-gold", on);
+        b.classList.toggle("text-white/55", !on);
+      });
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    document.getElementById("product-count").textContent = products.length + " منتج";
+    renderProducts("products-grid", products);
+    renderProducts("categories-grid", products);
+
+    const filtersEl = document.getElementById("category-filters");
+    categories.forEach((cat) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.textContent = cat.label;
+      btn.className = "shrink-0 rounded-full px-4 py-2.5 text-sm font-medium min-h-[44px] border border-white/10 bg-charcoal text-white/70";
+      if (cat.id === "all") btn.className = "shrink-0 rounded-full px-4 py-2.5 text-sm font-medium min-h-[44px] bg-gold text-obsidian";
+      btn.addEventListener("click", () => {
+        activeCategory = cat.id;
+        filtersEl.querySelectorAll("button").forEach((b) => {
+          b.className = "shrink-0 rounded-full px-4 py-2.5 text-sm font-medium min-h-[44px] border border-white/10 bg-charcoal text-white/70";
+        });
+        btn.className = "shrink-0 rounded-full px-4 py-2.5 text-sm font-medium min-h-[44px] bg-gold text-obsidian";
+        const filtered = activeCategory === "all" ? products : products.filter((p) => p.category === activeCategory);
+        renderProducts("categories-grid", filtered);
+      });
+      filtersEl.appendChild(btn);
+    });
+
+    document.querySelectorAll("[data-nav]").forEach((b) => b.addEventListener("click", () => showPage(b.dataset.nav)));
+    document.querySelectorAll("[data-bottom]").forEach((b) => b.addEventListener("click", () => showPage(b.dataset.bottom)));
+    document.getElementById("btn-reveal").addEventListener("click", finishReveal);
+
+    const overlay = document.getElementById("scratch-overlay");
+    let startX = 0;
+    overlay.addEventListener("touchstart", (e) => { startX = e.touches[0].clientX; }, { passive: true });
+    overlay.addEventListener("touchmove", (e) => {
+      const dx = Math.max(0, e.touches[0].clientX - startX);
+      const pct = Math.min(100, (dx / 180) * 100);
+      document.getElementById("scratch-progress").style.width = pct + "%";
+      if (dx > 140) finishReveal();
+    }, { passive: true });
+
+    const glow = document.getElementById("glow");
+    if (window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
+      document.addEventListener("mousemove", (e) => {
+        glow.style.left = e.clientX + "px";
+        glow.style.top = e.clientY + "px";
+      });
+    }
+  </script>
+</body>
+</html>
